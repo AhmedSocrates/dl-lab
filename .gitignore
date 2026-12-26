@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local data
+*.sqlite3
+*.log
+
+# Django output
+/backend/staticfiles/
+/backend/media/
+
+# Tests
+.coverage
+htmlcov/
+.pytest_cache/
+
+# System
+.DS_Store
+Thumbs.db
