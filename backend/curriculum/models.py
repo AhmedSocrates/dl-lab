@@ -31,6 +31,14 @@ class Concept(models.Model):
     is_published = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    prerequisites = models.ManyToManyField(
+        "self", 
+        through="ConceptPrerequisite",
+        through_fields=("concept", "prerequisite"),
+        symmetrical=False,
+        related_name="unlocks",
+        blank=True,
+    )
 
     class Meta: 
         ordering = ['title']
@@ -38,3 +46,30 @@ class Concept(models.Model):
     def __str__(self):
         return self.title
     
+class ConceptPrerequisite(models.Model):
+    concept = models.ForeignKey(
+        Concept,
+        on_delete=models.CASCADE,
+        related_name="prerequisite_links",
+    )
+    prerequisite = models.ForeignKey(
+        Concept,
+        on_delete=models.CASCADE,
+        related_name="unlocks_links",
+    )
+    is_required = models.BooleanField(default=True)
+
+    class Meta: 
+        constraints = [
+            models.UniqueConstraint(
+                fields=["concept", "prerequisite"], 
+                name="unique_concept_prerequisite"
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(concept=models.F("prerequisite")),
+                name="concept_not_own_prerequisite"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.concept} needs {self.prerequisite}"
