@@ -65,11 +65,45 @@ class ConceptPrerequisite(models.Model):
                 fields=["concept", "prerequisite"], 
                 name="unique_concept_prerequisite"
             ),
-            models.CheckConstraint(
-                condition=~models.Q(concept=models.F("prerequisite")),
-                name="concept_not_own_prerequisite"
-            ),
         ]
 
     def __str__(self):
-        return f"{self.concept} needs {self.prerequisite}"
+        return f"{self.concept} needs {self.prerequisite} "
+
+class LearningPath(models.Model):
+    title = models.CharField(max_length=200)
+    slug = models.SlugField(unique=True)
+    description = models.TextField(blank=True)
+    is_published = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["title"]
+    
+    def __str__(self):
+        return self.title 
+    
+class PathStep(models.Model):
+    path = models.ForeignKey(
+        LearningPath,
+        on_delete=models.CASCADE,
+        related_name="steps",
+    )
+    concept = models.ForeignKey(
+        Concept,
+        on_delete=models.PROTECT,
+        related_name="path_steps",
+    )
+    order = models.PositiveIntegerField()
+
+    class Meta:
+        ordering = ["path", "order"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["path","order"],
+                name="unique_path_order",
+            ), 
+            models.UniqueConstraint(
+                fields=["path", "concept"],
+                name="unique_path_concept",
+            ),
+        ]

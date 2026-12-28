@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Category, Concept,ConceptPrerequisite
+from .models import Category, Concept,ConceptPrerequisite, LearningPath, PathStep
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
@@ -18,3 +18,13 @@ class ConceptAdmin(admin.ModelAdmin):
     search_fields = ["title"]
     prepopulated_fields = {"slug": ["title"]}
     inlines = [PrerequisiteInline]
+
+class PathStepInline(admin.TabularInline):
+    model = PathStep
+    extra = 1
+
+@admin.register(LearningPath)
+class LearningPathAdmin(admin.ModelAdmin):
+    list_display = ["title", "is_published"]
+    prepopulated_fields = {"slug": ["title"]}
+    inlines = [PathStepInline]
