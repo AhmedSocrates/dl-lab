@@ -65,6 +65,10 @@ class ConceptPrerequisite(models.Model):
                 fields=["concept", "prerequisite"], 
                 name="unique_concept_prerequisite"
             ),
+            models.CheckConstraint(
+                condition = ~models.Q(concept=models.F("prerequisite")),
+                name="concept_not_own_prerequisite"
+            ),
         ]
 
     def __str__(self):
@@ -107,3 +111,6 @@ class PathStep(models.Model):
                 name="unique_path_concept",
             ),
         ]
+    def __str__(self):
+        return f"{self.path} - step {self.order}: {self.concept}"
+
